@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Appointments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="/">Clinic App</a>
+        <div class="collapse navbar-collapse">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link fw-bold text-white" href="/">🏠 Trang Chủ</a>
+                </li>
+                <li class="nav-item" sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" class="d-inline">
+                        <button class="btn btn-link nav-link text-white text-decoration-none" type="submit">Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom">
+            <h3 class="mb-0 text-primary fw-bold">📅 Lịch Khám Của Tôi</h3>
+        </div>
+        <div class="card-body p-0">
+            <div th:if="${appointments == null || appointments.isEmpty()}" class="p-5 text-center text-muted">
+                <h4>Bạn chưa có lịch hẹn nào.</h4>
+                <a href="/" class="btn btn-primary mt-3"> Đặt lịch ngay</a>
+            </div>
+
+            <table th:if="${appointments != null && !appointments.isEmpty()}" class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Tên Bác Sĩ</th>
+                        <th>Chuyên Khoa</th>
+                        <th>Khoa</th>
+                        <th>Ngày Khám</th>
+                        <th>Trạng Thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="appt : ${appointments}">
+                        <td class="ps-4 fw-medium text-dark">
+                            <img th:src="${appt.doctor.image}" class="rounded-circle me-2" style="width: 40px; height: 40px; object-fit: cover;">
+                            <span th:text="${appt.doctor.name}">Doctor Name</span>
+                        </td>
+                        <td th:text="${appt.doctor.specialty}" class="text-secondary">Specialty</td>
+                        <td>
+                            <span class="badge bg-info text-dark" th:text="${appt.doctor.department != null ? appt.doctor.department.name : 'General'}">Dept</span>
+                        </td>
+                        <td class="text-primary fw-medium" th:text="${#temporals.format(appt.appointmentDate, 'dd/MM/yyyy HH:mm')}">Date</td>
+                        <td><span class="badge bg-success">Đã Đặt</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
